@@ -1,0 +1,41 @@
+name: Terraform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize VPC example
+        working-directory: examples/vpc
+        run: terraform init -backend=false
+
+      - name: Validate VPC example
+        working-directory: examples/vpc
+        run: terraform validate
+
+      - name: Initialize VPC module
+        working-directory: modules/vpc
+        run: terraform init -backend=false
+
+      - name: Validate VPC module
+        working-directory: modules/vpc
+        run: terraform validate
